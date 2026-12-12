@@ -22,6 +22,26 @@ jobs:
           mkdir -p app/src/main/assets
           mv vosk-model-small-en-us-0.15 app/src/main/assets/model-en-us
           echo kai-1 > app/src/main/assets/model-en-us/uuid
+      - name: Use mirror server
+        run: |
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'Kai'
+          include ':app'
+          EOF
       - run: gradle assembleDebug
       - name: Publish APK
         env:
